@@ -1,0 +1,60 @@
+
+#include <iostream>
+#include <vector>
+#include <algorithm>
+#include <iomanip>
+
+using namespace std;
+
+struct Process {
+    int id;
+    int bt; // Burst time
+    int wt; // Waiting time
+    int tat; // Turnaround time
+};
+
+bool compareBT(Process a, Process b) {
+    return a.bt < b.bt;
+}
+
+bool compareID(Process a, Process b) {
+    return a.id < b.id;
+}
+
+void printTable(string name, vector<Process>& procs) {
+    cout << "----------------- " << name << " -----------------\n";
+    cout << "Process ID | Waiting Time | Turnaround Time\n";
+    for (auto& p : procs) {
+        cout << "     " << p.id << "      |      " << p.wt << "         |        " << p.tat << "\n";
+    }
+    cout << "\n";
+}
+
+int main() {
+    vector<Process> p_fcfs = {{1, 2, 0, 0}, {2, 1, 0, 0}, {3, 8, 0, 0}, {4, 4, 0, 0}, {5, 5, 0, 0}};
+    vector<Process> p_sjf = p_fcfs;
+
+    // FCFS Scheduling
+    int current_time = 0;
+    for (auto& p : p_fcfs) {
+        p.wt = current_time;
+        p.tat = p.wt + p.bt;
+        current_time += p.bt;
+    }
+    printTable("FCFS", p_fcfs);
+
+    // SJF Scheduling (Non-preemptive)
+    sort(p_sjf.begin(), p_sjf.end(), compareBT); // Sort by burst time
+    current_time = 0;
+    for (auto& p : p_sjf) {
+        p.wt = current_time;
+        p.tat = p.wt + p.bt;
+        current_time += p.bt;
+    }
+    
+    // Sort back by ID for clean output
+    sort(p_sjf.begin(), p_sjf.end(), compareID);
+    printTable("SJF", p_sjf);
+
+    return 0;
+}
